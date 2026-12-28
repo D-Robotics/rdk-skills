@@ -3,6 +3,7 @@
 name: RDK Device Skills
 repo: D-Robotics/rdk-device-skills
 ref: v1.0.1
+description_cn: 设备侧技能：诊断快照、内存审计、无头模式、摄像头、视觉流水线、模型部署与基准测试、GPIO、TROS、文档检索、硬件规格、板卡选型、外设驱动、官方配件、端侧 LLM/VLM 部署、具身智能、S 系列异构开发、命令手册、源码导航
 description: Device-side skills for RDK boards — diagnostics, memory audit, headless mode, camera, vision pipeline, model deploy & benchmarking, GPIO, TROS, doc search, hardware specs, board selection, peripherals, accessories, LLM/VLM deployment, embodied AI, S-series delegate, command manual, source map.
 skills:
   - path: skills/rdk-diagnostic/

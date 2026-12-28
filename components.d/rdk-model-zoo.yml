@@ -2,6 +2,7 @@
 name: RDK Model Zoo Skills
 repo: D-Robotics/rdk_model_zoo
 ref: v1.1.0
+description_cn: 跨平台 Model Zoo 技能：模型查找、仓库上下文、模型集成、开发、验证、评审与发布，覆盖 X5、S 系列、X3 及历史目录布局。
 description: Cross-platform Model Zoo discovery, repository context, integration,
   development, validation, review and release workflows for X5, S series, X3 and historical
   layouts.

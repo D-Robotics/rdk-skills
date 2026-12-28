@@ -3,6 +3,7 @@
 name: BSP Skills
 repo: D-Robotics/bsp-skills
 ref: v1.1.0
+description_cn: 板级支持包（BSP）开发技能——主机交叉编译环境、repo/manifest 源码同步、系统镜像构建、内核/设备树/驱动模块、hobot-* deb 包、bootloader/miniboot、X3/X5 Ubuntu 根文件系统定制，S 系列源码获取及 direct MIPI/SerDes 摄像头点亮。
 description: Board Support Package (BSP) development skills for RDK boards — host cross-compilation environment, repo/manifest source sync, system image build, kernel/DTB/driver modules, hobot-* deb packages, bootloader/miniboot, Ubuntu rootfs customization for X3/X5, S-series source acquisition, and direct MIPI/SerDes camera bring-up.
 skills:
   - path: skills/bsp-env-setup/

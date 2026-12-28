@@ -5,6 +5,7 @@ repo: D-Robotics/oe-skills-s
 ref: v1.1.2
 # ^ Pinned release tag (immutable). Release flow: pack repo tags a new
 # version -> this ref moves -> merge triggers sync at that tag.
+description_cn: D Robotics OpenExplorer（OE）工具链，面向 S 系列——PTQ/QAT 量化、HBDK 编译、UCP 板端推理、性能与精度评估、LLM 压缩。Workspace 集成型 Pack，需 setup.sh 初始化。
 description: D Robotics OpenExplorer (OE) tool chain for S-series — PTQ/QAT quantization, HBDK compilation, UCP on-board inference, performance and accuracy evaluation, and LLM compression. Workspace-integrated pack requiring setup.sh initialization.
 # oe-skills-s is a workspace-integrated pack, not a flat skill collection.
 # Skills live under drobotics-s/skills/<module>/<skill>/ with module-level

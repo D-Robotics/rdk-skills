@@ -4,6 +4,7 @@
 """Behavioral tests for data-only README regeneration."""
 
 from collections import Counter
+import json
 import os
 import re
 import subprocess
@@ -48,6 +49,60 @@ class ReadmeRegenerationTests(unittest.TestCase):
             "Chinese source-repository feedback links must match English links",
         )
 
+    def test_upgrade_refreshes_both_catalogs_and_feedback(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "components.d").mkdir()
+            (root / "components.d/demo.yml").write_text(
+                "name: Demo\nrepo: org/demo\ndescription: Example\n"
+                "description_cn: 示例\nskills: [{catalog_dir: demo}]\n"
+                "links: {discussions: false, contributing: docs/guide.md}\n",
+                encoding="utf-8",
+            )
+            skill = root / "skills/demo/new/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.touch()
+            paths = [root / name for name in ("README.md", "README_cn.md")]
+            for path in paths:
+                path.write_text(
+                    "# Intro\n<!-- skills-table-start -->\nold\n<!-- skills-table-end -->\n"
+                    "<!-- help-table-start -->\n[Discussions](stale)\n<!-- help-table-end -->\n",
+                    encoding="utf-8",
+                )
+            command = [sys.executable, str(SCRIPT), "--root", str(root)]
+            subprocess.run(command, check=True, capture_output=True)
+            rendered = [path.read_text(encoding="utf-8") for path in paths]
+            for content in rendered:
+                self.assertIn("(skills/demo/new)", content)
+                self.assertIn("(https://github.com/org/demo/blob/main/docs/guide.md)", content)
+                self.assertNotIn("[Discussions]", content)
+                self.assertNotIn("old", content)
+                self.assertTrue(content.startswith("# Intro\n"))
+            self.assertIn("Example", rendered[0])
+            self.assertIn("示例", rendered[1])
+            subprocess.run(command, check=True, capture_output=True)
+            self.assertEqual(rendered, [path.read_text(encoding="utf-8") for path in paths])
+
+    def test_proposal_accepts_both_readmes_but_rejects_unrelated_files(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            for name in ("README.md", "README_cn.md"):
+                (root / name).write_text("updated\n", encoding="utf-8")
+            command = [
+                sys.executable, "-B", str(SCRIPT.with_name("component_upgrade.py")),
+                "stage-proposal", "--root", str(root), "--component-file", "components.d/demo.yml",
+                "--catalog-dirs-json", '["demo"]',
+            ]
+            for flags in ([], ["--repair"]):
+                result = subprocess.run(command + flags, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), ["README.md", "README_cn.md"])
+            (root / "README_other.md").touch()
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unexpected staged path: README_other.md", result.stderr)
+
     def test_source_controlled_directory_name_is_data_not_python_source(self):
         """A source filename that closes triple quotes must remain inert data."""
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -77,6 +132,8 @@ class ReadmeRegenerationTests(unittest.TestCase):
                 "<!-- help-table-start -->\nold\n<!-- help-table-end -->\n",
                 encoding="utf-8",
             )
+            chinese = repository / "README_cn.md"
+            chinese.write_bytes((repository / "README.md").read_bytes())
             env = {**os.environ, "GH_TOKEN": "must-remain-unread"}
 
             result = subprocess.run(
@@ -89,6 +146,7 @@ class ReadmeRegenerationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((repository / "PWNED").exists())
             readme = (repository / "README.md").read_text(encoding="utf-8")
+            self.assertIn("Workspace skills", chinese.read_text(encoding="utf-8"))
             self.assertIn("%27%27%27", readme)
             self.assertIn("&#x27;&#x27;&#x27;", readme)
 

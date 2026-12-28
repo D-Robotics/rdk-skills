@@ -5,6 +5,7 @@ repo: D-Robotics/oe-skills-x5
 ref: v1.1.1
 # ^ Pinned release tag (immutable). Release flow: pack repo tags a new
 # version -> this ref moves -> merge triggers sync at that tag.
+description_cn: OpenExplorer X5 工具链——模型量化（PTQ/QAT）、编译、推理、性能评测、诊断。Workspace 集成型 Pack，需 setup.sh 初始化。
 description: OpenExplorer X5 tool chain — model quantization (PTQ/QAT), compilation, inference, performance evaluation, and diagnostics. Workspace-integrated pack requiring setup.sh initialization.
 # OE-Skills-X5 is a workspace-integrated pack, not a flat skill collection.
 # Each skill depends on .drobotics-x5/ resources (scripts, docs, schemas, platforms)

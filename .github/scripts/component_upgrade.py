@@ -23,6 +23,7 @@ from release_contract import STABLE_TAG, semver_key  # noqa: E402
 COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 GENERATED_EXACT_PATHS = {
     "README.md",
+    "README_cn.md",
     ".claude-plugin/marketplace.json",
     ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
