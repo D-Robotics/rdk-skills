@@ -56,7 +56,7 @@ def _safe_relative_url(value: str, field: str) -> str:
     return quote(str(parsed), safe="/-._~")
 
 
-def _component_rows(root: Path) -> tuple[str, str]:
+def _component_rows(root: Path) -> dict[str, tuple[str, str]]:
     components = []
     for path in sorted((root / "components.d").glob("*.yml")):
         try:
@@ -67,14 +67,14 @@ def _component_rows(root: Path) -> tuple[str, str]:
             raise ValueError(f"component YAML must be a mapping: {path}")
         components.append(data)
 
-    skills_rows = [
-        "| Product | Description | Skills |",
-        "|---------|-------------|--------|",
-    ]
-    help_rows = [
-        "| Product | Issues | Discussions | Contributing |",
-        "|---------|--------|-------------|--------------|",
-    ]
+    skills_rows = {
+        "README.md": ["| Product | Description | Skills |", "|---------|-------------|--------|"],
+        "README_cn.md": ["| 产品 | 说明 | Skills |", "|------|------|--------|"],
+    }
+    help_rows = {
+        "README.md": ["| Product | Issues | Discussions | Contributing |", "|---------|--------|-------------|--------------|"],
+        "README_cn.md": ["| 产品 | Issues | Discussions | 贡献指南 |", "|------|--------|-------------|----------|"],
+    }
     for data in sorted(components, key=lambda item: _text(item, "name").casefold()):
         name = _text(data, "name")
         description = _text(data, "description")
@@ -115,10 +115,6 @@ def _component_rows(root: Path) -> tuple[str, str]:
 
         if not links:
             continue
-        skills_rows.append(
-            f"| **{_component_text(name)}** | {_component_text(description)} | {', '.join(links)} |"
-        )
-
         raw_links = data.get("links")
         if raw_links is None:
             raw_links = {}
@@ -135,23 +131,34 @@ def _component_rows(root: Path) -> tuple[str, str]:
         if not isinstance(discussions, bool):
             raise ValueError("component discussions link must be boolean")
 
-        contributing_link = "—"
+        contributing_url = None
         if contributing is not False:
-            contributing_link = (
-                f"[Contributing](https://github.com/{repo}/blob/main/"
-                f"{_safe_relative_url(contributing, 'contributing link')})"
+            contributing_url = (
+                f"https://github.com/{repo}/blob/main/"
+                f"{_safe_relative_url(contributing, 'contributing link')}"
             )
         discussions_link = (
             f"[Discussions](https://github.com/{repo}/discussions)"
             if discussions
             else "—"
         )
-        help_rows.append(
-            f"| **{_component_text(name)}** | [Issues](https://github.com/{repo}/issues) | "
-            f"{discussions_link} | {contributing_link} |"
-        )
+        skill_links = ", ".join(links)
+        for filename in skills_rows:
+            chinese = filename == "README_cn.md"
+            label = name.replace("OE Tool Chain", "OE 工具链") if chinese else name
+            summary = _text(data, "description_cn") if chinese and "description_cn" in data else description
+            product = f"| **{_component_text(label)}** |"
+            skills_rows[filename].append(f"{product} {_component_text(summary)} | {skill_links} |")
+            title = "贡献指南" if chinese else "Contributing"
+            guide = f"[{title}]({contributing_url})" if contributing_url else "—"
+            help_rows[filename].append(
+                f"{product} [Issues](https://github.com/{repo}/issues) | {discussions_link} | {guide} |"
+            )
 
-    return "\n".join(skills_rows) + "\n", "\n".join(help_rows) + "\n"
+    return {
+        filename: ("\n".join(rows) + "\n", "\n".join(help_rows[filename]) + "\n")
+        for filename, rows in skills_rows.items()
+    }
 
 
 def _replace_section(content: str, start: str, end: str, rows: str) -> str:
@@ -165,14 +172,17 @@ def _replace_section(content: str, start: str, end: str, rows: str) -> str:
 def regenerate(root: Path) -> None:
     """Regenerate both README tables without constructing executable source."""
     root = root.resolve()
-    readme_path = root / "README.md"
-    content = readme_path.read_text(encoding="utf-8")
-    skills_rows, help_rows = _component_rows(root)
-    content = _replace_section(content, SKILLS_START, SKILLS_END, skills_rows)
-    content = _replace_section(content, HELP_START, HELP_END, help_rows)
-    temporary = readme_path.with_name(f".{readme_path.name}.tmp")
-    temporary.write_text(content, encoding="utf-8", newline="\n")
-    temporary.replace(readme_path)
+    # Validate both documents before replacing either file.
+    updates = {}
+    for filename, (skills_rows, help_rows) in _component_rows(root).items():
+        path = root / filename
+        content = path.read_text(encoding="utf-8")
+        content = _replace_section(content, SKILLS_START, SKILLS_END, skills_rows)
+        updates[path] = _replace_section(content, HELP_START, HELP_END, help_rows)
+    for path, content in updates.items():
+        temporary = path.with_name(f".{path.name}.tmp")
+        temporary.write_text(content, encoding="utf-8", newline="\n")
+        temporary.replace(path)
 
 
 def main() -> int:
@@ -183,7 +193,7 @@ def main() -> int:
         regenerate(args.root)
     except (OSError, ValueError) as error:
         raise SystemExit(f"README regeneration failed: {error}") from error
-    print("README.md regenerated successfully")
+    print("README.md and README_cn.md regenerated successfully")
     return 0
 
 

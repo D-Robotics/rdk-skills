@@ -32,6 +32,7 @@
 
 | 字段 | 默认值 | 说明 |
 |------|--------|------|
+| `description_cn` | `description` | 中文目录说明。运行 `bash .github/scripts/regenerate-readme.sh` 同步更新中英文技能表和反馈表。 |
 | `links.contributing` | `CONTRIBUTING.md` | 源头仓库的贡献指南路径，设为 `false` 表示无 |
 | `links.discussions` | `true` | 设为 `false` 表示仓库无 Discussions |
 

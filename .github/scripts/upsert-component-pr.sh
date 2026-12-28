@@ -154,7 +154,7 @@ import sys
 paths = json.loads(sys.argv[1])
 print(json.dumps([
     path for path in paths
-    if path == "README.md" or path.startswith("plugins/") or "marketplace.json" in path
+    if path in ("README.md", "README_cn.md") or path.startswith("plugins/") or "marketplace.json" in path
 ]))
 PY
 )
